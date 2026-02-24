@@ -245,4 +245,140 @@ export function seedDatabase(db: Database.Database): void {
     }
   });
   insertTransactions();
+
+  // ── BSA/AML Structuring Patterns ──
+  // Injects 5 members with transaction patterns that BSA analysts look for.
+  // These are hardcoded (not random) so the patterns are deterministic and
+  // always surface in structuring detection queries.
+
+  const insertBsaPatterns = db.transaction(() => {
+
+    // -- Classic structuring: 3 members with 6-8 cash deposits just under $10K --
+
+    const structuringMembers = [
+      {
+        first: 'Victor', last: 'Ramos',
+        email: 'victor.ramos.bsa@email.com', phone: '703-555-0101', ssn4: '6201',
+        dob: '1978-03-14', memberDate: '2019-06-10',
+        deposits: [
+          { date: '2025-10-03', amount: 9400 },
+          { date: '2025-10-14', amount: 8800 },
+          { date: '2025-10-28', amount: 9100 },
+          { date: '2025-11-05', amount: 9700 },
+          { date: '2025-11-19', amount: 8500 },
+          { date: '2025-12-01', amount: 9900 },
+          { date: '2025-12-12', amount: 8200 },
+        ],
+      },
+      {
+        first: 'Diana', last: 'Ortiz',
+        email: 'diana.ortiz.bsa@email.com', phone: '571-555-0202', ssn4: '7342',
+        dob: '1985-11-22', memberDate: '2020-01-15',
+        deposits: [
+          { date: '2025-10-07', amount: 9200 },
+          { date: '2025-10-18', amount: 8600 },
+          { date: '2025-10-31', amount: 9800 },
+          { date: '2025-11-12', amount: 8900 },
+          { date: '2025-11-25', amount: 9500 },
+          { date: '2025-12-05', amount: 8100 },
+          { date: '2025-12-18', amount: 9300 },
+          { date: '2025-12-29', amount: 8700 },
+        ],
+      },
+      {
+        first: 'Marcus', last: 'Webb',
+        email: 'marcus.webb.bsa@email.com', phone: '202-555-0303', ssn4: '4518',
+        dob: '1991-07-09', memberDate: '2021-03-22',
+        deposits: [
+          { date: '2025-10-10', amount: 9600 },
+          { date: '2025-10-22', amount: 8300 },
+          { date: '2025-11-02', amount: 9900 },
+          { date: '2025-11-15', amount: 8000 },
+          { date: '2025-11-28', amount: 9400 },
+          { date: '2025-12-09', amount: 8800 },
+        ],
+      },
+    ];
+
+    for (const m of structuringMembers) {
+      const info = insertMember.run(
+        m.first, m.last, m.email, m.phone, m.ssn4, m.dob, m.memberDate, 'active'
+      );
+      const memberId = Number(info.lastInsertRowid);
+
+      const acctInfo = insertAccount.run(memberId, 'checking', 2500.00, m.memberDate, 'open');
+      const acctId = Number(acctInfo.lastInsertRowid);
+
+      let balance = 2500.00;
+      for (const dep of m.deposits) {
+        balance = Number((balance + dep.amount).toFixed(2));
+        insertTransaction.run(acctId, dep.date, 'deposit', dep.amount, 'Cash Deposit', balance);
+      }
+    }
+
+    // -- Rapid fund movement: 1 member with 15+ transactions in 14 days --
+
+    const rapidInfo = insertMember.run(
+      'Cassandra', 'Nile',
+      'cassandra.nile.bsa@email.com', '301-555-0404', '9173',
+      '1983-05-30', '2022-08-01', 'active'
+    );
+    const rapidMemberId = Number(rapidInfo.lastInsertRowid);
+    const rapidAcctInfo = insertAccount.run(rapidMemberId, 'checking', 15000.00, '2022-08-01', 'open');
+    const rapidAcctId = Number(rapidAcctInfo.lastInsertRowid);
+
+    const rapidTxns: { date: string; type: 'deposit' | 'withdrawal'; amount: number; desc: string }[] = [
+      { date: '2025-12-01', type: 'deposit',    amount: 4800,  desc: 'Cash Deposit' },
+      { date: '2025-12-02', type: 'withdrawal',  amount: 4500,  desc: 'Wire Transfer Out' },
+      { date: '2025-12-03', type: 'deposit',    amount: 6200,  desc: 'ACH Transfer In' },
+      { date: '2025-12-04', type: 'withdrawal',  amount: 5900,  desc: 'Cash Withdrawal' },
+      { date: '2025-12-05', type: 'deposit',    amount: 3700,  desc: 'Cash Deposit' },
+      { date: '2025-12-06', type: 'deposit',    amount: 7100,  desc: 'Wire Transfer In' },
+      { date: '2025-12-07', type: 'withdrawal',  amount: 6800,  desc: 'Cash Withdrawal' },
+      { date: '2025-12-08', type: 'deposit',    amount: 5500,  desc: 'Cash Deposit' },
+      { date: '2025-12-09', type: 'withdrawal',  amount: 5200,  desc: 'ATM Withdrawal' },
+      { date: '2025-12-10', type: 'deposit',    amount: 8900,  desc: 'ACH Transfer In' },
+      { date: '2025-12-10', type: 'withdrawal',  amount: 8600,  desc: 'Wire Transfer Out' },
+      { date: '2025-12-11', type: 'deposit',    amount: 4300,  desc: 'Cash Deposit' },
+      { date: '2025-12-12', type: 'withdrawal',  amount: 4100,  desc: 'Cash Withdrawal' },
+      { date: '2025-12-13', type: 'deposit',    amount: 9500,  desc: 'Cash Deposit' },
+      { date: '2025-12-14', type: 'withdrawal',  amount: 9200,  desc: 'Wire Transfer Out' },
+      { date: '2025-12-14', type: 'deposit',    amount: 3200,  desc: 'Mobile Check Deposit' },
+    ];
+
+    let rapidBalance = 15000.00;
+    for (const tx of rapidTxns) {
+      if (tx.type === 'deposit') {
+        rapidBalance = Number((rapidBalance + tx.amount).toFixed(2));
+      } else {
+        rapidBalance = Number((rapidBalance - tx.amount).toFixed(2));
+      }
+      insertTransaction.run(rapidAcctId, tx.date, tx.type, tx.amount, tx.desc, rapidBalance);
+    }
+
+    // -- Dormant reactivation: 1 member, opened 2015, zero activity until Jan 2026 --
+
+    const dormantInfo = insertMember.run(
+      'Franklin', 'Oster',
+      'franklin.oster.bsa@email.com', '703-555-0505', '3087',
+      '1970-12-05', '2015-02-18', 'active'
+    );
+    const dormantMemberId = Number(dormantInfo.lastInsertRowid);
+    const dormantAcctInfo = insertAccount.run(dormantMemberId, 'checking', 340.00, '2015-02-18', 'open');
+    const dormantAcctId = Number(dormantAcctInfo.lastInsertRowid);
+
+    const dormantDeposits = [
+      { date: '2026-01-06', amount: 9500 },
+      { date: '2026-01-13', amount: 7800 },
+      { date: '2026-01-20', amount: 8400 },
+      { date: '2026-01-27', amount: 7000 },
+    ];
+
+    let dormantBalance = 340.00;
+    for (const dep of dormantDeposits) {
+      dormantBalance = Number((dormantBalance + dep.amount).toFixed(2));
+      insertTransaction.run(dormantAcctId, dep.date, 'deposit', dep.amount, 'Cash Deposit', dormantBalance);
+    }
+  });
+  insertBsaPatterns();
 }

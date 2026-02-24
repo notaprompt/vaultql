@@ -12,6 +12,7 @@ import { getDb, closeDb } from './db/index.js';
 import { healthRoutes } from './routes/health.js';
 import { schemaRoutes } from './routes/schema.js';
 import { queryRoutes } from './routes/query.js';
+import { auditRoutes } from './routes/audit.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -51,6 +52,7 @@ async function start(): Promise<void> {
   await app.register(healthRoutes);
   await app.register(schemaRoutes);
   await app.register(queryRoutes);
+  await app.register(auditRoutes);
 
   // Graceful shutdown
   const shutdown = () => {

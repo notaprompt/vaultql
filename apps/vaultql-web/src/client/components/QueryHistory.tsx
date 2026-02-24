@@ -6,7 +6,7 @@ export function QueryHistory() {
 
   if (history.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center px-4 text-slate-500 text-xs">
+      <div className="flex-1 flex items-center justify-center px-4 text-gray-600 text-sm">
         No queries yet
       </div>
     );
@@ -18,10 +18,10 @@ export function QueryHistory() {
         <button
           key={i}
           onClick={() => loadFromHistory(entry)}
-          className="w-full text-left px-4 py-3 border-b border-slate-800 hover:bg-slate-800/50 transition-colors"
+          className="w-full text-left px-5 py-4 border-b border-gray-800/60 hover:bg-gray-900/60 transition-colors"
         >
-          <p className="text-sm text-slate-200 truncate">{entry.question}</p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-base text-gray-200 truncate">{entry.question}</p>
+          <p className="text-sm text-gray-500 mt-1">
             {entry.role.replace('_', ' ')} -- {entry.result.rowCount} row{entry.result.rowCount !== 1 ? 's' : ''}
           </p>
         </button>

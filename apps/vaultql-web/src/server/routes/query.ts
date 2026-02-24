@@ -15,7 +15,8 @@ import {
   type Model,
 } from '@vaultql/forgeframe';
 import { getDb } from '../db/index.js';
-import { isValidRole, getRoleConfig, getVisibleSchema } from '../pipeline/rbac.js';
+import { isValidRole, getRoleConfig } from '../pipeline/rbac.js';
+import { adaptSchema } from '../pipeline/schema-adapter.js';
 import { buildPrompt } from '../pipeline/prompt-builder.js';
 import { validateSql } from '../pipeline/sql-validator.js';
 import { executeQuery } from '../pipeline/executor.js';
@@ -134,9 +135,14 @@ export async function queryRoutes(app: FastifyInstance): Promise<void> {
     const db = getDb();
     const roleConfig = getRoleConfig(role);
 
-    // 1. Build schema-aware prompt
-    const schema = getVisibleSchema(role, db);
-    const { system, messages } = buildPrompt({ question, schema, role });
+    // 1. Adapt schema: classify intent, select relevant tables, pick few-shot examples
+    const adapted = adaptSchema(question, role);
+    const { system, messages } = buildPrompt({
+      question,
+      schema: adapted.annotatedDDL,
+      role,
+      fewShot: adapted.fewShot,
+    });
 
     // 2. Call LLM via ForgeFrame
     let rawSql: string;

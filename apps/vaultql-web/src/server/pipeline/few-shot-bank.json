@@ -1,0 +1,152 @@
+[
+  {
+    "domain": "member_lookup",
+    "question": "Find the member named James Smith",
+    "sql": "SELECT m.id, m.first_name, m.last_name, m.email, m.phone, m.membership_date, m.status FROM members m WHERE m.first_name = 'James' AND m.last_name = 'Smith'"
+  },
+  {
+    "domain": "member_lookup",
+    "question": "How many active members does the credit union have?",
+    "sql": "SELECT COUNT(*) AS active_member_count FROM members m WHERE m.status = 'active'"
+  },
+  {
+    "domain": "member_lookup",
+    "question": "Members who joined in the last 12 months",
+    "sql": "SELECT m.id, m.first_name, m.last_name, m.email, m.membership_date FROM members m WHERE m.membership_date >= date('now', '-365 days') ORDER BY m.membership_date DESC"
+  },
+  {
+    "domain": "member_lookup",
+    "question": "List all suspended members with their contact information",
+    "sql": "SELECT m.id, m.first_name, m.last_name, m.email, m.phone, m.membership_date FROM members m WHERE m.status = 'suspended' ORDER BY m.last_name, m.first_name"
+  },
+  {
+    "domain": "member_lookup",
+    "question": "Members born before 1970 who are still active",
+    "sql": "SELECT m.id, m.first_name, m.last_name, m.date_of_birth, m.membership_date FROM members m WHERE m.date_of_birth < '1970-01-01' AND m.status = 'active' ORDER BY m.date_of_birth"
+  },
+  {
+    "domain": "member_lookup",
+    "question": "Show me members who have been with us the longest",
+    "sql": "SELECT m.id, m.first_name, m.last_name, m.membership_date, m.status FROM members m WHERE m.status = 'active' ORDER BY m.membership_date ASC LIMIT 20"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "What is the total balance across all checking accounts?",
+    "sql": "SELECT SUM(a.balance) AS total_checking_balance FROM accounts a WHERE a.account_type = 'checking' AND a.status = 'open'"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "Show me the average savings account balance",
+    "sql": "SELECT ROUND(AVG(a.balance), 2) AS avg_savings_balance FROM accounts a WHERE a.account_type = 'savings' AND a.status = 'open'"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "Which members have a checking balance over $10,000?",
+    "sql": "SELECT m.first_name, m.last_name, a.balance FROM members m JOIN accounts a ON a.member_id = m.id WHERE a.account_type = 'checking' AND a.balance > 10000 AND a.status = 'open' ORDER BY a.balance DESC"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "Total deposits by account type",
+    "sql": "SELECT a.account_type, COUNT(*) AS account_count, SUM(a.balance) AS total_balance, ROUND(AVG(a.balance), 2) AS avg_balance FROM accounts a WHERE a.status = 'open' GROUP BY a.account_type ORDER BY total_balance DESC"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "Members with both a money market and a CD account",
+    "sql": "SELECT m.id, m.first_name, m.last_name FROM members m JOIN accounts a1 ON a1.member_id = m.id AND a1.account_type = 'money_market' JOIN accounts a2 ON a2.member_id = m.id AND a2.account_type = 'cd' WHERE a1.status = 'open' AND a2.status = 'open' ORDER BY m.last_name"
+  },
+  {
+    "domain": "deposit_inquiry",
+    "question": "Top 10 members by total combined account balance",
+    "sql": "SELECT m.id, m.first_name, m.last_name, SUM(a.balance) AS total_balance, COUNT(a.id) AS account_count FROM members m JOIN accounts a ON a.member_id = m.id WHERE a.status = 'open' GROUP BY m.id, m.first_name, m.last_name ORDER BY total_balance DESC LIMIT 10"
+  },
+  {
+    "domain": "loan_status",
+    "question": "How many loans are currently delinquent?",
+    "sql": "SELECT COUNT(*) AS delinquent_count, SUM(l.current_balance) AS total_delinquent_balance FROM loans l WHERE l.status = 'delinquent'"
+  },
+  {
+    "domain": "loan_status",
+    "question": "Show all members with defaulted loans",
+    "sql": "SELECT m.first_name, m.last_name, m.email, m.phone, l.loan_type, l.original_amount, l.current_balance, l.originated_date FROM members m JOIN loans l ON l.member_id = m.id WHERE l.status = 'default' ORDER BY l.current_balance DESC"
+  },
+  {
+    "domain": "loan_status",
+    "question": "Average interest rate by loan type",
+    "sql": "SELECT l.loan_type, ROUND(AVG(l.interest_rate), 2) AS avg_rate, COUNT(*) AS loan_count FROM loans l WHERE l.status = 'active' GROUP BY l.loan_type ORDER BY avg_rate DESC"
+  },
+  {
+    "domain": "loan_status",
+    "question": "Mortgages with a remaining balance over $400,000",
+    "sql": "SELECT m.first_name, m.last_name, l.original_amount, l.current_balance, l.interest_rate, l.term_months, l.originated_date FROM members m JOIN loans l ON l.member_id = m.id WHERE l.loan_type = 'mortgage' AND l.current_balance > 400000 AND l.status = 'active' ORDER BY l.current_balance DESC"
+  },
+  {
+    "domain": "loan_status",
+    "question": "Total outstanding loan balance by loan type",
+    "sql": "SELECT l.loan_type, COUNT(*) AS loan_count, SUM(l.current_balance) AS total_outstanding, SUM(l.original_amount) AS total_originated FROM loans l WHERE l.status IN ('active', 'delinquent') GROUP BY l.loan_type ORDER BY total_outstanding DESC"
+  },
+  {
+    "domain": "loan_status",
+    "question": "Members with more than one active loan",
+    "sql": "SELECT m.id, m.first_name, m.last_name, COUNT(l.id) AS active_loans, SUM(l.current_balance) AS total_balance FROM members m JOIN loans l ON l.member_id = m.id WHERE l.status = 'active' GROUP BY m.id, m.first_name, m.last_name HAVING COUNT(l.id) > 1 ORDER BY active_loans DESC"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "Show the last 25 transactions for account 15",
+    "sql": "SELECT t.id, t.transaction_date, t.type, t.amount, t.description, t.running_balance FROM transactions t WHERE t.account_id = 15 ORDER BY t.transaction_date DESC, t.id DESC LIMIT 25"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "Total deposits vs withdrawals in the last 30 days",
+    "sql": "SELECT t.type, COUNT(*) AS tx_count, SUM(t.amount) AS total_amount FROM transactions t WHERE t.type IN ('deposit', 'withdrawal') AND t.transaction_date >= date('now', '-30 days') GROUP BY t.type"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "All fee transactions charged this year",
+    "sql": "SELECT t.id, a.id AS account_id, m.first_name, m.last_name, t.transaction_date, t.amount, t.description FROM transactions t JOIN accounts a ON a.id = t.account_id JOIN members m ON m.id = a.member_id WHERE t.type = 'fee' AND t.transaction_date >= date('now', 'start of year') ORDER BY t.transaction_date DESC"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "Which members received wire transfers in the last 60 days?",
+    "sql": "SELECT DISTINCT m.id, m.first_name, m.last_name, m.email FROM members m JOIN accounts a ON a.member_id = m.id JOIN transactions t ON t.account_id = a.id WHERE t.description LIKE '%Wire Transfer In%' AND t.transaction_date >= date('now', '-60 days') ORDER BY m.last_name"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "Average transaction amount by type",
+    "sql": "SELECT t.type, COUNT(*) AS tx_count, ROUND(AVG(t.amount), 2) AS avg_amount, ROUND(SUM(t.amount), 2) AS total_amount FROM transactions t GROUP BY t.type ORDER BY avg_amount DESC"
+  },
+  {
+    "domain": "transaction_search",
+    "question": "Transactions over $3,000 in the last 7 days",
+    "sql": "SELECT t.id, m.first_name, m.last_name, a.account_type, t.transaction_date, t.type, t.amount, t.description FROM transactions t JOIN accounts a ON a.id = t.account_id JOIN members m ON m.id = a.member_id WHERE t.amount > 3000 AND t.transaction_date >= date('now', '-7 days') ORDER BY t.amount DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Members with 5 or more cash deposits under $10,000 in the last 90 days",
+    "sql": "SELECT m.first_name, m.last_name, COUNT(t.id) AS deposit_count, SUM(t.amount) AS total_deposited FROM members m JOIN accounts a ON a.member_id = m.id JOIN transactions t ON t.account_id = a.id WHERE t.type = 'deposit' AND t.amount < 10000 AND t.transaction_date >= date('now', '-90 days') GROUP BY m.id, m.first_name, m.last_name HAVING COUNT(t.id) >= 5 ORDER BY deposit_count DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Single transactions over $10,000 for CTR reporting",
+    "sql": "SELECT m.first_name, m.last_name, a.account_type, t.transaction_date, t.type, t.amount, t.description FROM members m JOIN accounts a ON a.member_id = m.id JOIN transactions t ON t.account_id = a.id WHERE t.amount > 10000 ORDER BY t.transaction_date DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Accounts with more than 20 transactions in the last 30 days",
+    "sql": "SELECT a.id AS account_id, m.first_name, m.last_name, a.account_type, COUNT(t.id) AS tx_count, SUM(t.amount) AS total_volume FROM accounts a JOIN members m ON m.id = a.member_id JOIN transactions t ON t.account_id = a.id WHERE t.transaction_date >= date('now', '-30 days') GROUP BY a.id, m.first_name, m.last_name, a.account_type HAVING COUNT(t.id) > 20 ORDER BY tx_count DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Members with deposits and withdrawals on the same day totaling over $8,000",
+    "sql": "SELECT m.first_name, m.last_name, t.transaction_date, SUM(CASE WHEN t.type = 'deposit' THEN t.amount ELSE 0 END) AS day_deposits, SUM(CASE WHEN t.type = 'withdrawal' THEN t.amount ELSE 0 END) AS day_withdrawals FROM members m JOIN accounts a ON a.member_id = m.id JOIN transactions t ON t.account_id = a.id GROUP BY m.id, m.first_name, m.last_name, t.transaction_date HAVING day_deposits + day_withdrawals > 8000 ORDER BY t.transaction_date DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Dormant accounts with recent transaction activity in the last 14 days",
+    "sql": "SELECT m.first_name, m.last_name, a.id AS account_id, a.account_type, a.opened_date, MAX(t.transaction_date) AS latest_tx, COUNT(t.id) AS recent_tx_count FROM members m JOIN accounts a ON a.member_id = m.id JOIN transactions t ON t.account_id = a.id WHERE a.opened_date < date('now', '-730 days') AND t.transaction_date >= date('now', '-14 days') GROUP BY m.id, m.first_name, m.last_name, a.id, a.account_type, a.opened_date ORDER BY recent_tx_count DESC"
+  },
+  {
+    "domain": "bsa_aml",
+    "question": "Top 15 accounts by total withdrawal volume in the last 90 days",
+    "sql": "SELECT a.id AS account_id, m.first_name, m.last_name, a.account_type, COUNT(t.id) AS withdrawal_count, SUM(t.amount) AS total_withdrawn FROM accounts a JOIN members m ON m.id = a.member_id JOIN transactions t ON t.account_id = a.id WHERE t.type = 'withdrawal' AND t.transaction_date >= date('now', '-90 days') GROUP BY a.id, m.first_name, m.last_name, a.account_type ORDER BY total_withdrawn DESC LIMIT 15"
+  }
+]

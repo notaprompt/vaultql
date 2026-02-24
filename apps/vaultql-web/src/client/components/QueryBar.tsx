@@ -7,6 +7,12 @@ const ROLES: { value: Role; label: string }[] = [
   { value: 'member_solutions', label: 'Member Solutions' },
 ];
 
+const ROLE_BADGE_COLORS: Record<Role, string> = {
+  aml_analyst: 'bg-red-600',
+  cfo: 'bg-blue-600',
+  member_solutions: 'bg-green-600',
+};
+
 export function QueryBar() {
   const question = useStore((s) => s.question);
   const role = useStore((s) => s.role);
@@ -20,35 +26,53 @@ export function QueryBar() {
     submitQuery();
   };
 
+  const activeRole = ROLES.find((r) => r.value === role);
+
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-3 px-6 py-4 border-b border-slate-700">
-      <input
-        type="text"
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        placeholder="Ask a question about your data..."
-        className="flex-1 rounded bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
-      />
+    <form onSubmit={handleSubmit} className="px-6 py-5 border-b border-gray-800">
+      <div className="flex items-center gap-4">
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask a question about your data..."
+          className="flex-1 rounded-lg bg-gray-900 border border-gray-700 px-4 py-3 text-lg text-slate-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+        />
 
-      <select
-        value={role}
-        onChange={(e) => setRole(e.target.value as Role)}
-        className="rounded bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"
-      >
-        {ROLES.map((r) => (
-          <option key={r.value} value={r.value}>
-            {r.label}
-          </option>
-        ))}
-      </select>
+        <div className="flex items-center gap-3">
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as Role)}
+            className="rounded-lg bg-gray-900 border border-gray-700 px-4 py-3 text-base text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+          >
+            {ROLES.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
 
-      <button
-        type="submit"
-        disabled={loading || !question.trim()}
-        className="rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {loading ? 'Querying...' : 'Run'}
-      </button>
+          <span
+            className={`${ROLE_BADGE_COLORS[role]} px-3 py-1.5 rounded-full text-sm font-semibold text-white whitespace-nowrap`}
+          >
+            {activeRole?.label}
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || !question.trim()}
+          className="rounded-lg bg-blue-600 px-6 py-3 text-base font-semibold text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {loading ? 'Querying...' : 'Run'}
+        </button>
+      </div>
+
+      {loading && (
+        <div className="mt-3 text-blue-400 text-base animate-pulse">
+          Generating SQL...
+        </div>
+      )}
     </form>
   );
 }

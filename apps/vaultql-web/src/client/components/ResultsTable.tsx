@@ -34,15 +34,16 @@ export function ResultsTable() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-indigo-500 border-t-transparent rounded-full" />
+      <div className="flex-1 flex flex-col items-center justify-center gap-4">
+        <div className="animate-spin h-10 w-10 border-2 border-blue-500 border-t-transparent rounded-full" />
+        <span className="text-blue-400 text-base animate-pulse">Generating SQL...</span>
       </div>
     );
   }
 
   if (!results) {
     return (
-      <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">
+      <div className="flex-1 flex items-center justify-center text-gray-600 text-base">
         Run a query to see results
       </div>
     );
@@ -50,7 +51,7 @@ export function ResultsTable() {
 
   if (results.rows.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">
+      <div className="flex-1 flex items-center justify-center text-gray-600 text-base">
         Query returned 0 rows
       </div>
     );
@@ -58,19 +59,21 @@ export function ResultsTable() {
 
   return (
     <div className="flex-1 overflow-auto px-6 py-4">
-      <div className="text-xs text-slate-400 mb-2">{results.rowCount} row{results.rowCount !== 1 ? 's' : ''}</div>
-      <table className="w-full text-sm border-collapse">
+      <div className="text-sm text-gray-400 mb-3">
+        {results.rowCount} row{results.rowCount !== 1 ? 's' : ''} returned
+      </div>
+      <table className="w-full border-collapse">
         <thead>
           <tr>
             {results.columns.map((col) => (
               <th
                 key={col}
                 onClick={() => handleSort(col)}
-                className="text-left px-3 py-2 border-b border-slate-700 text-slate-300 font-medium cursor-pointer hover:text-indigo-400 select-none"
+                className="text-left px-4 py-3 border-b border-gray-700 text-lg font-semibold text-gray-300 cursor-pointer hover:text-blue-400 select-none"
               >
                 {col}
                 {sortCol === col && (
-                  <span className="ml-1 text-indigo-400">{sortDir === 'asc' ? '\u25B2' : '\u25BC'}</span>
+                  <span className="ml-1.5 text-blue-400">{sortDir === 'asc' ? '\u25B2' : '\u25BC'}</span>
                 )}
               </th>
             ))}
@@ -78,9 +81,9 @@ export function ResultsTable() {
         </thead>
         <tbody>
           {sorted.map((row, i) => (
-            <tr key={i} className="hover:bg-slate-800/50">
+            <tr key={i} className="hover:bg-gray-900/60 transition-colors">
               {results.columns.map((col) => (
-                <td key={col} className="px-3 py-2 border-b border-slate-800 text-slate-200">
+                <td key={col} className="px-4 py-3 border-b border-gray-800/60 text-base text-gray-200">
                   {String(row[col] ?? '')}
                 </td>
               ))}
