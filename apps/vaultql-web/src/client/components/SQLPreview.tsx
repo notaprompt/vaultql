@@ -8,17 +8,35 @@ export function SQLPreview() {
   if (!results) return null;
 
   return (
-    <div className="mx-6 mt-4">
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        className="text-sm text-gray-400 hover:text-blue-400 mb-2 transition-colors"
-      >
-        {expanded ? 'Hide SQL' : 'Show SQL'}
-      </button>
+    <div className="glass rounded-2xl px-5 py-4">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-vault-dim text-xs uppercase tracking-widest font-medium select-none">
+          Generated SQL
+        </span>
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          className="text-vault-muted text-xs hover:text-vault-accent transition-colors duration-200 select-none"
+        >
+          {expanded ? 'Hide' : 'Show'}
+        </button>
+      </div>
+
       {expanded && (
-        <pre className="rounded-lg bg-gray-900 border border-gray-800 px-5 py-4 text-base font-mono text-green-400 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        <pre className="font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto text-vault-accent/70 pl-4 border-l-2 border-vault-accent/20">
           {results.sql}
         </pre>
+      )}
+
+      {(results as any)?.fallback && (
+        <div className={`text-vault-muted text-xs italic ${expanded ? 'mt-2' : 'mt-1'}`}>
+          Matched from query templates
+        </div>
+      )}
+
+      {results.rowCount != null && (
+        <div className={`text-vault-dim text-xs ${expanded || (results as any)?.fallback ? 'mt-3' : ''}`}>
+          {results.rowCount} row{results.rowCount !== 1 ? 's' : ''} returned
+        </div>
       )}
     </div>
   );

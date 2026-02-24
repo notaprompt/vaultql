@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 export type Role = 'aml_analyst' | 'cfo' | 'member_solutions';
+export type Theme = 'dark' | 'light' | 'high-contrast';
 
 export interface QueryResult {
   sql: string;
@@ -22,13 +23,27 @@ interface AppState {
   history: HistoryEntry[];
   loading: boolean;
   error: string | null;
+  theme: Theme;
 
   setQuestion: (q: string) => void;
   setRole: (r: Role) => void;
   submitQuery: () => Promise<void>;
   clearResults: () => void;
   loadFromHistory: (entry: HistoryEntry) => void;
+  setTheme: (t: Theme) => void;
+  cycleTheme: () => void;
 }
+
+const initTheme = (): Theme => {
+  const stored = localStorage.getItem('vaultql-theme');
+  if (stored === 'dark' || stored === 'light' || stored === 'high-contrast') {
+    return stored;
+  }
+  return 'dark';
+};
+
+const initialTheme = initTheme();
+document.documentElement.setAttribute('data-theme', initialTheme);
 
 export const useStore = create<AppState>((set, get) => ({
   question: '',
@@ -37,6 +52,7 @@ export const useStore = create<AppState>((set, get) => ({
   history: [],
   loading: false,
   error: null,
+  theme: initialTheme,
 
   setQuestion: (question) => set({ question }),
   setRole: (role) => set({ role }),
@@ -81,4 +97,17 @@ export const useStore = create<AppState>((set, get) => ({
   clearResults: () => set({ results: null, error: null }),
   loadFromHistory: (entry) =>
     set({ question: entry.question, role: entry.role, results: entry.result, error: null }),
+
+  setTheme: (t) => {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('vaultql-theme', t);
+    set({ theme: t });
+  },
+
+  cycleTheme: () => {
+    const order: Theme[] = ['dark', 'light', 'high-contrast'];
+    const current = get().theme;
+    const next = order[(order.indexOf(current) + 1) % order.length];
+    get().setTheme(next);
+  },
 }));

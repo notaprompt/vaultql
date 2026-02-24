@@ -1,3 +1,239 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ======================================================================
+   VaultQL Design Tokens -- Theme Variables
+   Three modes: dark (default), light, high-contrast
+   Controlled by data-theme attribute on <html>
+   ====================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* RGB channels -- used with rgb(var() / alpha) for Tailwind opacity support */
+  --vq-base: 10 10 15;
+  --vq-elevated: 26 26 46;
+  --vq-text: 232 232 240;
+  --vq-text-secondary: 139 139 160;
+  --vq-text-dim: 80 80 104;
+  --vq-accent: 59 130 246;
+  --vq-accent-hover: 37 99 235;
+  /* Full color values -- used directly (no Tailwind opacity needed) */
+  --vq-surface: rgba(15, 18, 30, 0.65);
+  --vq-border: rgba(255, 255, 255, 0.08);
+  --vq-accent-glow: rgba(59, 130, 246, 0.15);
+  --vq-glass-bg: rgba(15, 18, 30, 0.65);
+  --vq-glass-border: rgba(255, 255, 255, 0.08);
+  --vq-glass-blur: 16px;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --vq-base: 248 248 252;
+  --vq-elevated: 255 255 255;
+  --vq-text: 26 26 46;
+  --vq-text-secondary: 100 100 138;
+  --vq-text-dim: 158 158 184;
+  --vq-accent: 37 99 235;
+  --vq-accent-hover: 29 78 216;
+  --vq-surface: rgba(255, 255, 255, 0.6);
+  --vq-border: rgba(0, 0, 0, 0.08);
+  --vq-accent-glow: rgba(37, 99, 235, 0.12);
+  --vq-glass-bg: rgba(255, 255, 255, 0.6);
+  --vq-glass-border: rgba(0, 0, 0, 0.08);
+  --vq-glass-blur: 16px;
+
+  color-scheme: light;
+}
+
+/* Synthwave '84 -- neon on deep purple */
+[data-theme="high-contrast"] {
+  --vq-base: 36 27 47;
+  --vq-elevated: 52 41 79;
+  --vq-text: 240 230 255;
+  --vq-text-secondary: 180 165 201;
+  --vq-text-dim: 107 91 123;
+  --vq-accent: 255 41 117;
+  --vq-accent-hover: 255 107 157;
+  --vq-surface: rgba(42, 33, 57, 0.7);
+  --vq-border: rgba(255, 41, 117, 0.15);
+  --vq-accent-glow: rgba(255, 41, 117, 0.2);
+  --vq-glass-bg: rgba(42, 33, 57, 0.6);
+  --vq-glass-border: rgba(255, 41, 117, 0.12);
+  --vq-glass-blur: 16px;
+
+  color-scheme: dark;
+}
+
+/* System preference fallback when no localStorage theme is set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="high-contrast"]) {
+    --vq-base: 248 248 252;
+    --vq-elevated: 255 255 255;
+    --vq-text: 26 26 46;
+    --vq-text-secondary: 100 100 138;
+    --vq-text-dim: 158 158 184;
+    --vq-accent: 37 99 235;
+    --vq-accent-hover: 29 78 216;
+    --vq-surface: rgba(255, 255, 255, 0.6);
+    --vq-border: rgba(0, 0, 0, 0.08);
+    --vq-accent-glow: rgba(37, 99, 235, 0.12);
+    --vq-glass-bg: rgba(255, 255, 255, 0.6);
+    --vq-glass-border: rgba(0, 0, 0, 0.08);
+    --vq-glass-blur: 16px;
+
+    color-scheme: light;
+  }
+}
+
+/* ======================================================================
+   Base Styles
+   ====================================================================== */
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background-color: rgb(var(--vq-base));
+  color: rgb(var(--vq-text));
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Subtle background depth pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -20%, var(--vq-accent-glow), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, var(--vq-accent-glow), transparent);
+  pointer-events: none;
+}
+
+::selection {
+  background: var(--vq-accent-glow);
+  color: var(--vq-text);
+}
+
+/* ======================================================================
+   Scrollbar
+   ====================================================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vq-border) transparent; /* border is already rgba */
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vq-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--vq-text-dim));
+}
+
+/* ======================================================================
+   Glass Utility
+   ====================================================================== */
+
+@layer utilities {
+  .glass {
+    background: var(--vq-glass-bg);
+    backdrop-filter: blur(var(--vq-glass-blur));
+    -webkit-backdrop-filter: blur(var(--vq-glass-blur));
+    border: 1px solid var(--vq-glass-border);
+  }
+}
+
+/* Synthwave glass override: neon-tinted border glow */
+[data-theme="high-contrast"] .glass {
+  border-width: 1px;
+  box-shadow: 0 0 12px rgba(255, 41, 117, 0.08), inset 0 0 12px rgba(255, 41, 117, 0.04);
+}
+
+/* ======================================================================
+   QueryBar Animations
+   ====================================================================== */
+
+@keyframes query-border-pulse {
+  0%,
+  100% {
+    border-color: var(--vq-accent-glow);
+  }
+  50% {
+    border-color: rgb(var(--vq-accent));
+  }
+}
+
+.query-loading-border {
+  animation: query-border-pulse 2s ease-in-out infinite;
+}
+
+@keyframes loading-dots {
+  0%,
+  20% {
+    content: '.';
+  }
+  40% {
+    content: '..';
+  }
+  60%,
+  100% {
+    content: '...';
+  }
+}
+
+.loading-dots::after {
+  content: '';
+  animation: loading-dots 1.4s steps(1) infinite;
+}
+
+/* ======================================================================
+   ResultsTable Loading Dots
+   ====================================================================== */
+
+@keyframes dot-fade {
+  0%,
+  20% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.loading-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--vq-text-secondary));
+  animation: dot-fade 1.4s ease-in-out infinite;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
