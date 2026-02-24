@@ -24,7 +24,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Caveat', 'cursive'],
+        brand: ['Space Grotesk', 'sans-serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Consolas', 'monospace'],
       },

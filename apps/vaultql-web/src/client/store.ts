@@ -2,12 +2,20 @@ import { create } from 'zustand';
 
 export type Role = 'aml_analyst' | 'cfo' | 'member_solutions';
 export type Theme = 'dark' | 'light' | 'high-contrast';
+export type QueryPhase = 'idle' | 'planning' | 'confirming' | 'executing';
 
 export interface QueryResult {
   sql: string;
   columns: string[];
   rows: Record<string, unknown>[];
   rowCount: number;
+}
+
+export interface QueryPlan {
+  domain: string;
+  tables: string[];
+  fields: string[];
+  interpretation: string;
 }
 
 export interface HistoryEntry {
@@ -24,10 +32,15 @@ interface AppState {
   loading: boolean;
   error: string | null;
   theme: Theme;
+  phase: QueryPhase;
+  plan: QueryPlan | null;
 
   setQuestion: (q: string) => void;
   setRole: (r: Role) => void;
   submitQuery: () => Promise<void>;
+  planQuery: () => Promise<void>;
+  confirmQuery: () => Promise<void>;
+  resetPlan: () => void;
   clearResults: () => void;
   loadFromHistory: (entry: HistoryEntry) => void;
   setTheme: (t: Theme) => void;
@@ -53,6 +66,8 @@ export const useStore = create<AppState>((set, get) => ({
   loading: false,
   error: null,
   theme: initialTheme,
+  phase: 'idle',
+  plan: null,
 
   setQuestion: (question) => set({ question }),
   setRole: (role) => set({ role }),
@@ -93,6 +108,89 @@ export const useStore = create<AppState>((set, get) => ({
       set({ error: err instanceof Error ? err.message : 'Network error', loading: false });
     }
   },
+
+  planQuery: async () => {
+    const { question, role } = get();
+    if (!question.trim()) return;
+
+    set({ phase: 'planning', loading: true, error: null });
+
+    try {
+      const res = await fetch('/api/query/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, role }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        set({
+          phase: 'idle',
+          error: data.error || `Plan request failed (${res.status})`,
+          loading: false,
+        });
+        return;
+      }
+
+      set({ phase: 'confirming', plan: data, loading: false });
+    } catch (err) {
+      set({
+        phase: 'idle',
+        error: err instanceof Error ? err.message : 'Network error',
+        loading: false,
+      });
+    }
+  },
+
+  confirmQuery: async () => {
+    const { question, role } = get();
+    if (!question.trim()) return;
+
+    set({ phase: 'executing', loading: true, error: null });
+
+    try {
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, role }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        set({
+          phase: 'idle',
+          error: data.error || `Request failed (${res.status})`,
+          loading: false,
+        });
+        return;
+      }
+
+      const result: QueryResult = {
+        sql: data.sql,
+        columns: data.columns,
+        rows: data.rows,
+        rowCount: data.rowCount,
+      };
+
+      set((state) => ({
+        phase: 'idle',
+        plan: null,
+        results: result,
+        history: [{ question, role, result }, ...state.history],
+        loading: false,
+      }));
+    } catch (err) {
+      set({
+        phase: 'idle',
+        error: err instanceof Error ? err.message : 'Network error',
+        loading: false,
+      });
+    }
+  },
+
+  resetPlan: () => set({ phase: 'idle', plan: null }),
 
   clearResults: () => set({ results: null, error: null }),
   loadFromHistory: (entry) =>

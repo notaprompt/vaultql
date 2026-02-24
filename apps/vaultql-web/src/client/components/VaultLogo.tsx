@@ -1,82 +1,50 @@
 /**
- * VaultLogo -- pixel-art safe/vault door in cyanotype style.
+ * VaultLogo -- minimal vector safe icon.
  *
- * Renders a 16x16 pixel grid as SVG rects. The design depicts a rectangular
- * safe door with combination dial, T-handle, and corner rivets.
- * Colors use cyanotype tones: prussian blue, mid cyan, and bright highlight.
+ * Three elements only: rounded square body, single dial ring, center dot.
+ * Reads clean at any size.
  */
 
-const PRUSSIAN = '#003c73';
-const CYAN = '#4fc3f7';
-const HIGHLIGHT = '#b3e5fc';
-
-type Pixel = 0 | 1 | 2 | 3;
-
-// 0 = empty, 1 = prussian (door body), 2 = cyan (frame/structure), 3 = highlight (rivets/dial center)
-// Rectangular safe: frame, combination dial (upper-left), L-handle (right), corner bolts
-const GRID: Pixel[][] = [
-  //0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
-  [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], //  0  frame
-  [2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 2], //  1  corner bolts
-  [2, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2], //  2  dial top arc
-  [2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2], //  3  dial ring
-  [2, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1, 1, 1, 1, 2], //  4  dial center dot
-  [2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2], //  5  dial ring
-  [2, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2], //  6  dial bottom arc
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], //  7
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 2], //  8  handle horizontal bar
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2], //  9  handle vertical
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2], // 10  handle vertical
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2], // 11  handle end
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], // 12
-  [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], // 13
-  [2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 2], // 14  corner bolts
-  [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], // 15  frame
-];
-
-const COLOR_MAP: Record<Pixel, string> = {
-  0: 'transparent',
-  1: PRUSSIAN,
-  2: CYAN,
-  3: HIGHLIGHT,
-};
-
-const GAP = 0.5;
-const GRID_SIZE = 16;
-
-export function VaultLogo({ size = 40 }: { size?: number }) {
-  const cellSize = size / GRID_SIZE;
-  const rectSize = cellSize - GAP;
-
+export function VaultLogo({ size = 28 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox={`0 0 ${size} ${size}`}
+      viewBox="0 0 28 28"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="VaultQL logo"
-      style={{
-        filter: 'drop-shadow(0 0 6px rgba(79, 195, 247, 0.4))',
-        flexShrink: 0,
-      }}
+      style={{ flexShrink: 0 }}
     >
-      {GRID.map((row, y) =>
-        row.map((pixel, x) => {
-          if (pixel === 0) return null;
-          return (
-            <rect
-              key={`${x}-${y}`}
-              x={x * cellSize + GAP / 2}
-              y={y * cellSize + GAP / 2}
-              width={rectSize}
-              height={rectSize}
-              fill={COLOR_MAP[pixel]}
-              rx={0.3}
-            />
-          );
-        }),
-      )}
+      {/* Safe body */}
+      <rect
+        x="1.5" y="1.5" width="25" height="25" rx="4"
+        fill="#003c73" stroke="#4fc3f7" strokeWidth="1"
+      />
+
+      {/* Combination dial ring */}
+      <circle
+        cx="12.5" cy="14" r="6.5"
+        fill="none" stroke="#4fc3f7" strokeWidth="1"
+      />
+
+      {/* Digi pad -- 3x3 grid inside dial */}
+      <line x1="10.5" y1="12" x2="10.5" y2="16" stroke="#b3e5fc" strokeWidth="0.4" opacity="0.45" />
+      <line x1="12.5" y1="12" x2="12.5" y2="16" stroke="#b3e5fc" strokeWidth="0.4" opacity="0.45" />
+      <line x1="14.5" y1="12" x2="14.5" y2="16" stroke="#b3e5fc" strokeWidth="0.4" opacity="0.45" />
+      <line x1="9.5" y1="13" x2="15.5" y2="13" stroke="#b3e5fc" strokeWidth="0.4" opacity="0.45" />
+      <line x1="9.5" y1="15" x2="15.5" y2="15" stroke="#b3e5fc" strokeWidth="0.4" opacity="0.45" />
+
+      {/* Handle -- T-bar: wider grip top, thin shaft */}
+      <rect
+        x="21.5" y="9.5" width="2.5" height="1.5" rx="0.5"
+        fill="#4fc3f7" opacity="0.7"
+      />
+      <rect
+        x="22" y="11" width="1.5" height="7" rx="0.75"
+        fill="#4fc3f7" opacity="0.55"
+      />
     </svg>
   );
 }
