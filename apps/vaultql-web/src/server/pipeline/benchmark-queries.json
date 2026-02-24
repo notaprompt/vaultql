@@ -1,0 +1,182 @@
+[
+  {
+    "question": "Show me all members flagged in a SAR from the last quarter",
+    "role": "aml_analyst",
+    "expectedDomain": "bsa_aml",
+    "expectedTables": ["members", "accounts", "transactions", "loans"]
+  },
+  {
+    "question": "Which accounts had multiple cash deposits just under $10,000 in the past 60 days?",
+    "role": "aml_analyst",
+    "expectedDomain": "bsa_aml",
+    "expectedTables": ["members", "accounts", "transactions", "loans"]
+  },
+  {
+    "question": "Pull all currency transactions over $10k that need CTR filing",
+    "role": "aml_analyst",
+    "expectedDomain": "bsa_aml",
+    "expectedTables": ["members", "accounts", "transactions", "loans"]
+  },
+  {
+    "question": "Identify potential structuring activity across all checking accounts",
+    "role": "aml_analyst",
+    "expectedDomain": "bsa_aml",
+    "expectedTables": ["members", "accounts", "transactions", "loans"]
+  },
+  {
+    "question": "List suspicious transaction patterns for members who joined in the last 6 months",
+    "role": "aml_analyst",
+    "expectedDomain": "bsa_aml",
+    "expectedTables": ["members", "accounts", "transactions", "loans"]
+  },
+  {
+    "question": "Show me all wire transfers processed in the past 30 days",
+    "role": "aml_analyst",
+    "expectedDomain": "transaction_search",
+    "expectedTables": ["accounts", "transactions"]
+  },
+  {
+    "question": "Which members had ATM withdrawals exceeding $2,000 in a single day?",
+    "role": "aml_analyst",
+    "expectedDomain": "transaction_search",
+    "expectedTables": ["accounts", "transactions"]
+  },
+  {
+    "question": "Give me the total withdrawal volume by account for the past 90 days",
+    "role": "aml_analyst",
+    "expectedDomain": "transaction_search",
+    "expectedTables": ["accounts", "transactions"]
+  },
+  {
+    "question": "Are there any dormant members who suddenly became active this month?",
+    "role": "aml_analyst",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Show me members with both delinquent loans and high-volume deposit activity",
+    "role": "aml_analyst",
+    "expectedDomain": "loan_status",
+    "expectedTables": ["members", "loans"]
+  },
+  {
+    "question": "What is the total balance across all checking and savings accounts?",
+    "role": "cfo",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Show me the average money market balance by member tenure",
+    "role": "cfo",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "How many CD accounts mature in the next 12 months?",
+    "role": "cfo",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "What is the current capital ratio for regulatory reporting?",
+    "role": "cfo",
+    "expectedDomain": "regulatory",
+    "expectedTables": ["members", "accounts", "loans"]
+  },
+  {
+    "question": "What are the total assets under management across all products?",
+    "role": "cfo",
+    "expectedDomain": "regulatory",
+    "expectedTables": ["members", "accounts", "loans"]
+  },
+  {
+    "question": "How many loans are currently delinquent and what is the total exposure?",
+    "role": "cfo",
+    "expectedDomain": "loan_status",
+    "expectedTables": ["members", "loans"]
+  },
+  {
+    "question": "Average interest rate on active mortgages vs personal loans",
+    "role": "cfo",
+    "expectedDomain": "loan_status",
+    "expectedTables": ["members", "loans"]
+  },
+  {
+    "question": "What is the total outstanding auto loan balance?",
+    "role": "cfo",
+    "expectedDomain": "loan_status",
+    "expectedTables": ["members", "loans"]
+  },
+  {
+    "question": "How many new members joined in Q4 last year?",
+    "role": "cfo",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Break down total deposits by savings vs checking vs money market",
+    "role": "cfo",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Look up the member profile for account holder Jane Rodriguez",
+    "role": "member_solutions",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Find all active members whose last name starts with K",
+    "role": "member_solutions",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Which members have an inactive status and when did they join?",
+    "role": "member_solutions",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Show me the checking account balance for member 42",
+    "role": "member_solutions",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "What is the current savings balance for Maria Thompson?",
+    "role": "member_solutions",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "List all open deposit accounts for member 108",
+    "role": "member_solutions",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Show me the most recent transaction activity on account 25",
+    "role": "member_solutions",
+    "expectedDomain": "transaction_search",
+    "expectedTables": ["accounts"]
+  },
+  {
+    "question": "Did member 73 receive any transfer deposits this week?",
+    "role": "member_solutions",
+    "expectedDomain": "transaction_search",
+    "expectedTables": ["accounts"]
+  },
+  {
+    "question": "How many members have both a checking and a savings account?",
+    "role": "member_solutions",
+    "expectedDomain": "deposit_inquiry",
+    "expectedTables": ["members", "accounts"]
+  },
+  {
+    "question": "Pull the membership date and contact info for member 15",
+    "role": "member_solutions",
+    "expectedDomain": "member_lookup",
+    "expectedTables": ["members", "accounts"]
+  }
+]

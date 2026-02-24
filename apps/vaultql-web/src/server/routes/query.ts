@@ -21,6 +21,7 @@ import { buildPrompt } from '../pipeline/prompt-builder.js';
 import { validateSql } from '../pipeline/sql-validator.js';
 import { executeQuery } from '../pipeline/executor.js';
 import { logQuery } from '../pipeline/audit.js';
+import { matchFallback } from '../pipeline/fallback.js';
 
 // ── LLM infrastructure (initialized once) ──
 
@@ -163,6 +164,35 @@ export async function queryRoutes(app: FastifyInstance): Promise<void> {
     // 3. Validate SQL against RBAC
     const validation = validateSql(rawSql, roleConfig);
     if (!validation.valid) {
+      // Validation failed -- try Plan B fallback before giving up
+      const fb = matchFallback(question, role);
+      if (fb) {
+        let fbResult;
+        try {
+          fbResult = executeQuery(db, fb.sql);
+        } catch {
+          // Fallback SQL also failed -- return the original validation error
+          logQuery(db, { role, nlQuery: question, generatedSql: rawSql, rowCount: 0 });
+          reply.status(422);
+          return { error: validation.error, rawSql };
+        }
+
+        logQuery(db, {
+          role,
+          nlQuery: question,
+          generatedSql: `[fallback:${fb.matched}] ${fb.sql}`,
+          rowCount: fbResult.rowCount,
+        });
+
+        return {
+          sql: fb.sql,
+          columns: fbResult.columns,
+          rows: fbResult.rows,
+          rowCount: fbResult.rowCount,
+          fallback: true,
+        };
+      }
+
       logQuery(db, { role, nlQuery: question, generatedSql: rawSql, rowCount: 0 });
       reply.status(422);
       return { error: validation.error, rawSql };
@@ -173,6 +203,35 @@ export async function queryRoutes(app: FastifyInstance): Promise<void> {
     try {
       result = executeQuery(db, validation.sql);
     } catch (e: any) {
+      // Execution failed -- try Plan B fallback before giving up
+      const fb = matchFallback(question, role);
+      if (fb) {
+        let fbResult;
+        try {
+          fbResult = executeQuery(db, fb.sql);
+        } catch {
+          // Fallback SQL also failed -- return the original execution error
+          logQuery(db, { role, nlQuery: question, generatedSql: validation.sql, rowCount: 0 });
+          reply.status(500);
+          return { error: `Query execution error: ${e.message}`, sql: validation.sql };
+        }
+
+        logQuery(db, {
+          role,
+          nlQuery: question,
+          generatedSql: `[fallback:${fb.matched}] ${fb.sql}`,
+          rowCount: fbResult.rowCount,
+        });
+
+        return {
+          sql: fb.sql,
+          columns: fbResult.columns,
+          rows: fbResult.rows,
+          rowCount: fbResult.rowCount,
+          fallback: true,
+        };
+      }
+
       logQuery(db, { role, nlQuery: question, generatedSql: validation.sql, rowCount: 0 });
       reply.status(500);
       return { error: `Query execution error: ${e.message}`, sql: validation.sql };
