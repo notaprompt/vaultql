@@ -15,6 +15,7 @@ export function VaultLogo({ size = 28 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="VaultQL logo"
+      className="vq-logo"
       style={{ flexShrink: 0 }}
     >
       {/* Safe body */}
